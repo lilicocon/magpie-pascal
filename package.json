@@ -1,0 +1,45 @@
+{
+  "name": "magpie-pascal",
+  "version": "1.0.0",
+  "description": "Dual-engine Pascal Editor provider for Magpie and OpenCode: Web Scene true streaming (16 models, images, credits) + official API Key /api/v1/responses (Architect) + clean opt-in Saved Automations fallback.",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "magpie",
+    "magpie-plugin",
+    "opencode",
+    "opencode-plugin",
+    "pascal"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lilicocon/magpie-pascal.git"
+  },
+  "homepage": "https://github.com/lilicocon/magpie-pascal#readme",
+  "bugs": {
+    "url": "https://github.com/lilicocon/magpie-pascal/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "magpie": {
+    "name": "Pascal",
+    "icon": "https://editor.pascal.app/favicon.ico",
+    "maxConcurrency": 3,
+    "summary": {
+      "zh": "Pascal 双引擎融合插件：支持网页 Cookie 真流式（16 模型/图片/余额/零污染）与官方 API Key（Architect 真流式 + 可选全模型自动化兜底），开箱即用。",
+      "en": "Dual-engine Pascal provider: Web Cookie true streaming (16 models, images, credits, read-only) + official API Key (Architect Responses streaming + optional Automation fallback). Zero setup scripts."
+    }
+  }
+}
