@@ -6,13 +6,18 @@ import path from "node:path"
 import test from "node:test"
 import { _internal } from "../index.mjs"
 
-const { COOKIE_NAME, browserSession, cleanCookie, cookieHeader, decryptCookie, readCredentials, resolveApiKeyScope } = _internal
+const { COOKIE_NAME, browserSession, cleanCookie, cleanProjectId, cookieHeader, decryptCookie, readCredentials, resolveApiKeyScope } = _internal
 
-test("cleanCookie and cookieHeader normalize raw tokens and Cookie headers", () => {
+test("cleanCookie, cleanProjectId, and cookieHeader normalize raw tokens, URLs, and Cookie headers", () => {
   assert.equal(cleanCookie("tok_123"), "tok_123")
   assert.equal(cleanCookie(`Cookie: foo=bar; ${COOKIE_NAME}=tok_abc; baz=1`), "tok_abc")
   assert.equal(cookieHeader("tok_abc"), `${COOKIE_NAME}=tok_abc`)
   assert.equal(cookieHeader(`${COOKIE_NAME}=tok_abc`), `${COOKIE_NAME}=tok_abc`)
+  assert.equal(cleanProjectId("project_F9eeS51dG6lmuWZ6"), "project_F9eeS51dG6lmuWZ6")
+  assert.equal(
+    cleanProjectId("https://editor.pascal.app/editor/project_F9eeS51dG6lmuWZ6?start=chat"),
+    "project_F9eeS51dG6lmuWZ6",
+  )
 })
 
 test("decryptCookie decrypts Chrome v10 AES-CBC value with metaVersion >= 24 host sha256 prefix", () => {

@@ -1,6 +1,6 @@
 {
   "name": "magpie-pascal",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Dual-engine Pascal Editor provider for Magpie and OpenCode: Web Scene true streaming (16 models, images, credits) + official API Key /api/v1/responses (Architect) + clean opt-in Saved Automations fallback.",
   "type": "module",
   "main": "./index.mjs",

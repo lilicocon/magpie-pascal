@@ -63,7 +63,8 @@ test("Hybrid mode routes Architect to /api/v1/responses and chat models to /api/
   }
 
   const plugin = createPlugin({ fetchImpl, peekMs: 100 })
-  const hybridAuth = await plugin.auth.methods[0].authorize({ apiKey: "pascal_k", cookie: "tok_h" })
+  assert.equal(plugin.auth.methods[0].prompts, undefined)
+  const hybridAuth = await plugin.auth.methods[1].authorize({ apiKey: "pascal_k", cookie: "tok_h" })
   assert.equal(hybridAuth.type, "success")
   assert.equal(hybridAuth.metadata.authMode, "hybrid")
 

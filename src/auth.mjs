@@ -22,6 +22,15 @@ export function cleanCookie(raw) {
   return s
 }
 
+// Accept either a raw project id ("project_...") or a full Pascal editor URL.
+export function cleanProjectId(raw) {
+  const s = String(raw ?? "").trim()
+  if (!s) return ""
+  const urlMatch = s.match(/\/editor\/([^/?#]+)/i)
+  if (urlMatch?.[1]) return decodeURIComponent(urlMatch[1]).trim()
+  return s.split(/[?#]/)[0].trim()
+}
+
 export function cookieHeader(cookie) {
   const s = String(cookie ?? "").trim()
   if (!s) return ""

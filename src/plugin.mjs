@@ -7,6 +7,7 @@
 import {
   browserSession,
   cleanCookie,
+  cleanProjectId,
   cookieHeader,
   readCredentials,
   resolveApiKeyScope,
@@ -147,13 +148,42 @@ export function createPlugin({
         {
           type: "api",
           keyless: true,
-          label: "Hybrid: API Key + Web Cookie (All 20 models, true streaming)",
-          labels: { zh: "双引擎融合：API Key + 网页 Cookie（20 模型全真流式，推荐）" },
+          label: "Auto sign-in from local browser (Chrome / Chromium / Edge / Brave / Arc / Vivaldi)",
+          labels: { zh: "从本机浏览器自动读取 Pascal 登录（一键自动，推荐）" },
+          placeholder: "点一下就行",
+          async authorize(_inputs, ctx) {
+            try {
+              const s = await browserSession(fetchImpl, {
+                ...browser,
+                preferredProjectId: ctx?.account?.metadata?.projectId,
+              })
+              return {
+                type: "success",
+                key: s.cookie,
+                metadata: {
+                  authMode: "web",
+                  projectId: s.projectId,
+                  ...(s.projectName ? { projectName: s.projectName } : {}),
+                  email: s.email || s.projectName || s.projectId,
+                  ...(s.userId ? { userId: s.userId } : {}),
+                  browser: s.browser,
+                },
+              }
+            } catch (e) {
+              return { type: "failed", error: e?.message || String(e) }
+            }
+          },
+        },
+        {
+          type: "api",
+          keyless: true,
+          label: "Hybrid: API Key + auto browser cookie (All 20 models incl. Architect)",
+          labels: { zh: "双引擎融合：API Key + 自动读浏览器 Cookie（20 模型全真流式）" },
           prompts: [
             {
               type: "password",
               key: "apiKey",
-              message: "Pascal API Key (editor.pascal.app/settings?view=api-keys) — drives Architect /api/v1/responses",
+              message: "Pascal API Key (editor.pascal.app/settings?view=api-keys)",
               placeholder: "pascal_…",
               validate: (v) => (String(v ?? "").trim() ? undefined : "A Pascal API key is required for hybrid mode"),
             },
@@ -161,29 +191,21 @@ export function createPlugin({
               type: "password",
               key: "cookie",
               required: false,
-              message:
-                "Pascal session cookie (__Secure-better-auth.session_token). Leave empty on macOS/Linux to import automatically from your browser.",
-              placeholder: "paste cookie or leave empty for browser import",
+              message: "Session cookie (optional — leave empty on macOS/Linux to auto-read from your browser)",
+              placeholder: "leave empty for auto browser import",
             },
             {
               type: "text",
               key: "project",
               required: false,
-              message: "Project id (optional, e.g. project_…; auto-detected when omitted)",
-              placeholder: "project_…",
-            },
-            {
-              type: "text",
-              key: "label",
-              required: false,
-              message: "Account label in magpie (optional)",
+              message: "Project id or editor URL (optional — auto-detected when empty)",
+              placeholder: "project_… or https://editor.pascal.app/editor/project_…",
             },
           ],
           async authorize(inputs, ctx) {
             const apiKey = String(inputs?.apiKey ?? "").trim()
             const manualCookie = cleanCookie(inputs?.cookie)
-            const requestedProject = String(inputs?.project ?? "").trim() || ctx?.account?.metadata?.projectId || ""
-            const label = String(inputs?.label ?? "").trim()
+            const requestedProject = cleanProjectId(inputs?.project) || ctx?.account?.metadata?.projectId || ""
             if (!apiKey) return { type: "failed", error: "A Pascal API key is required" }
 
             let scope
@@ -230,7 +252,7 @@ export function createPlugin({
                 projectId: scope.projectId,
                 ...(scope.workspaceId ? { workspaceId: scope.workspaceId } : {}),
                 ...(projectName ? { projectName } : {}),
-                email: label || email || projectName || scope.projectId,
+                email: email || projectName || scope.projectId,
                 ...(userId ? { userId } : {}),
                 ...(browserName ? { browser: browserName } : {}),
               },
@@ -247,16 +269,16 @@ export function createPlugin({
               type: "password",
               key: "cookie",
               message:
-                "Pascal session cookie (editor.pascal.app → DevTools → Application → Cookies → __Secure-better-auth.session_token)",
+                "Pascal session cookie (DevTools → Application → Cookies → __Secure-better-auth.session_token)",
               placeholder: "session token or Cookie header",
               validate: (v) => (cleanCookie(v) ? undefined : "The session cookie is required"),
             },
             {
               type: "text",
               key: "project",
-              message: "Project id (e.g. project_… from /editor/<project id>)",
+              message: "Project id or editor URL (e.g. project_… or https://editor.pascal.app/editor/project_…)",
               placeholder: "project_…",
-              validate: (v) => (String(v ?? "").trim() ? undefined : "A project id is required"),
+              validate: (v) => (cleanProjectId(v) ? undefined : "A project id or editor URL is required"),
             },
             {
               type: "text",
@@ -267,7 +289,7 @@ export function createPlugin({
           ],
           async authorize(inputs) {
             const cookie = cleanCookie(inputs?.cookie)
-            const projectId = String(inputs?.project ?? "").trim()
+            const projectId = cleanProjectId(inputs?.project)
             const label = String(inputs?.label ?? "").trim()
             if (!cookie) return { type: "failed", error: "Pascal needs the session cookie" }
             if (!projectId) return { type: "failed", error: "Pascal needs a project id" }
@@ -290,37 +312,8 @@ export function createPlugin({
         {
           type: "api",
           keyless: true,
-          label: "Web Cookie (Auto-import from local browser)",
-          labels: { zh: "网页 Cookie（从本机浏览器自动读取，16 模型真流式）" },
-          placeholder: "Click to import",
-          async authorize(_inputs, ctx) {
-            try {
-              const s = await browserSession(fetchImpl, {
-                ...browser,
-                preferredProjectId: ctx?.account?.metadata?.projectId,
-              })
-              return {
-                type: "success",
-                key: s.cookie,
-                metadata: {
-                  authMode: "web",
-                  projectId: s.projectId,
-                  ...(s.projectName ? { projectName: s.projectName } : {}),
-                  email: s.email || s.projectName || s.projectId,
-                  ...(s.userId ? { userId: s.userId } : {}),
-                  browser: s.browser,
-                },
-              }
-            } catch (e) {
-              return { type: "failed", error: e?.message || String(e) }
-            }
-          },
-        },
-        {
-          type: "api",
-          keyless: true,
           label: "Official API Key only (No cookies / no Keychain)",
-          labels: { zh: "纯官方 API Key（不碰 Cookie/钥匙串，支持 Architect + 可选全模型兜底）" },
+          labels: { zh: "纯官方 API Key（不碰 Cookie/钥匙串，Architect + 可选全模型兜底）" },
           prompts: [
             {
               type: "password",
@@ -333,7 +326,7 @@ export function createPlugin({
               type: "text",
               key: "project",
               required: false,
-              message: "Project id (optional; recommended to isolate a dedicated private project)",
+              message: "Project id or editor URL (optional — auto-detected when empty)",
               placeholder: "project_…",
             },
             {
@@ -341,21 +334,14 @@ export function createPlugin({
               key: "automationFallback",
               required: false,
               message:
-                "Allow Saved Automations fallback for non-Architect models? Creates magpie-pascal:* automations (yes/no, default: yes)",
+                "Allow Saved Automations fallback for non-Architect models? (yes/no, default: yes)",
               placeholder: "yes",
-            },
-            {
-              type: "text",
-              key: "label",
-              required: false,
-              message: "Account label in magpie (optional)",
             },
           ],
           async authorize(inputs) {
             const apiKey = String(inputs?.apiKey ?? "").trim()
-            const requestedProject = String(inputs?.project ?? "").trim()
+            const requestedProject = cleanProjectId(inputs?.project)
             const allowAutomationFallback = parseYesNo(inputs?.automationFallback, true)
-            const label = String(inputs?.label ?? "").trim()
             if (!apiKey) return { type: "failed", error: "A Pascal API key is required" }
 
             let scope
@@ -375,7 +361,7 @@ export function createPlugin({
                 ...(scope.workspaceId ? { workspaceId: scope.workspaceId } : {}),
                 ...(scope.projectName ? { projectName: scope.projectName } : {}),
                 allowAutomationFallback,
-                email: label || scope.projectName || scope.projectId,
+                email: scope.projectName || scope.projectId,
               },
             }
           },

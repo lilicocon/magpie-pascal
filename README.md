@@ -23,17 +23,16 @@ magpie plugin login pascal
 
 ## 登录方式
 
-执行 `magpie plugin login pascal` 后提供 4 种模式，按需选择：
+执行 `magpie plugin login pascal`（或在 Magpie 桌面端点击登录）提供 4 种模式，按需选择：
 
-1. **双引擎融合：API Key + 网页 Cookie（推荐）**
-   - 填官方 API Key + 网页 Cookie（macOS/Linux 留空 Cookie 会自动从 Chrome / Chromium / Edge / Brave / Arc / Vivaldi 读取）。
-   - Architect 模型自动走官方 `/api/v1/responses`，其余 16 模型自动走 Web `/api/ai/scene` 真流式，不污染工作区，同时支持余额查询。
-2. **网页 Cookie（手动粘贴，安全无 Keychain）**
-   - 只粘贴 `__Secure-better-auth.session_token` 与 `project_…`，绝不接触浏览器数据库与系统钥匙串（Windows 同样适用）。
-3. **网页 Cookie（本机浏览器一键导入）**
-   - macOS / Linux 自动扫描本机 Chromium 系浏览器登录态，Cookie 过期时按同账号校验自动续期。
+1. **从本机浏览器自动读取 Pascal 登录（默认首选，一键自动）**
+   - 无需输入任何字段，点一下即自动读取 Chrome / Chromium / Edge / Brave / Arc / Vivaldi 登录态（macOS / Linux），16 模型真流式 + 余额显示，Cookie 过期按同账号校验自动续期。
+2. **双引擎融合：API Key + 自动读浏览器 Cookie（20 模型全真流式）**
+   - 填官方 API Key，Cookie 与 Project ID 均可选留空（自动从本机浏览器读取）。Architect 模型走官方 `/api/v1/responses`，其余 16 模型走 Web `/api/ai/scene` 真流式。
+3. **网页 Cookie（手动粘贴，安全无 Keychain）**
+   - 只粘贴 `__Secure-better-auth.session_token` 与 `project_…`（也支持直接粘贴完整编辑器网址），绝不接触浏览器数据库与系统钥匙串（Windows 同样适用）。
 4. **纯官方 API Key（不碰 Cookie / 钥匙串）**
-   - 使用在 [Pascal Settings](https://editor.pascal.app/settings?view=api-keys) 创建的可撤销专用 API Key；可显式指定隔离用的私有 `projectId`，并可自由开关非 Architect 模型的 Saved Automations 兜底。
+   - 使用在 [Pascal Settings](https://editor.pascal.app/settings?view=api-keys) 创建的可撤销专用 API Key；可显式指定隔离用的私有 `projectId`（支持粘贴网址），并可开关非 Architect 模型的 Saved Automations 兜底。
 
 ## 支持模型（共 20 个）
 
